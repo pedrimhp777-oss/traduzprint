@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+*.user
+
+# saidas dos testes (--traduzir-teste, --teste-editor)
+*-pt.png
+*-editor.png
+*.ocr.txt
+*.pares.txt
+eventos.log

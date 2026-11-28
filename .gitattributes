@@ -1,0 +1,7 @@
+# normaliza fim de linha no repositorio; o checkout no Windows continua CRLF
+* text=auto
+*.cs   text
+*.md   text
+*.ps1  text
+*.png  binary
+*.ico  binary

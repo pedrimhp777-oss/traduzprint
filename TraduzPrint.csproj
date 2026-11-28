@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>icone.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>TraduzPrint</Product>
+    <AssemblyTitle>TraduzPrint</AssemblyTitle>
+    <Description>Captura de tela que le' o texto da area marcada e escreve a traducao no lugar do original.</Description>
+    <Company>pedrimhp777-oss</Company>
+    <Copyright>MIT (c) 2026 pedrimhp777-oss</Copyright>
+    <RepositoryUrl>https://github.com/pedrimhp777-oss/traduzprint</RepositoryUrl>
+    <AssemblyName>TraduzPrint</AssemblyName>
+    <RootNamespace>TraduzPrint</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <!-- o WinForms so' existe pelo icone da bandeja; o DPI continua no app.manifest,
+         que e' como o WPF escala a janela (o aviso WFAC010 e' sobre esse caso) -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="icone.ico" />
+  </ItemGroup>
+
+</Project>
