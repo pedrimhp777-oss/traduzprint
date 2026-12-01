@@ -10,6 +10,9 @@ internal static class Program
     private static Bandeja? _bandeja;
     private static Atalho? _atalho;
     private static Mutex? _trava;
+    private static EventWaitHandle? _pedido;
+    private static EventWaitHandle? _pedidoConfig;
+    private static JanelaConfig? _config;
 
     [STAThread]
     private static void Main(string[] args)
@@ -17,12 +20,19 @@ internal static class Program
         Config.Carregar();
         _app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
 
+        // erro nao tratado vira linha no log em vez de sumir calado
+        _app.DispatcherUnhandledException += (_, e) => Log("erro na interface: " + e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log("erro grave: " + e.ExceptionObject);
+
         bool bench = Array.IndexOf(args, "--bench") >= 0;
         string? salvarTeste = null;
         string? imagemTeste = null;
         string? editorTeste = null;
         bool autoTeste = false;
         bool soOcr = Array.IndexOf(args, "--ocr-teste") >= 0;
+        bool capturarAoAbrir = Array.IndexOf(args, "--capturar") >= 0;
+        bool abrirConfig = Array.IndexOf(args, "--config") >= 0 ||
+                           Array.IndexOf(args, "--configuracoes") >= 0;
         string idioma = "en";
         foreach (var argumento in args)
         {
@@ -72,15 +82,24 @@ internal static class Program
         // modo normal: fica de tocaia, PrtScr abre a captura
         bool dono;
         _trava = new Mutex(true, "TraduzPrint.instancia", out dono);
+        _pedido = new EventWaitHandle(false, EventResetMode.AutoReset, "TraduzPrint.capturar");
+        _pedidoConfig = new EventWaitHandle(false, EventResetMode.AutoReset, "TraduzPrint.config");
         if (!dono)
+        {
+            // ja' existe uma instancia de tocaia: manda o recado e esta' sai calada
+            if (capturarAoAbrir)
+                _pedido.Set();
+            else
+                _pedidoConfig.Set();
             return;
+        }
 
         _app.Startup += (_, _) =>
         {
-            _atalho = new Atalho();
+            _atalho = new Atalho(Config.AtalhoCaptura);
             _atalho.Pressionado += Capturar;
 
-            _bandeja = new Bandeja(_atalho.Registrado);
+            _bandeja = new Bandeja(_atalho.Registrado, _atalho.Especificacao);
             _bandeja.CapturarPedido += Capturar;
             _bandeja.PastaPedido += EscolherPasta;
             _bandeja.AbrirPastaPedido += AbrirPasta;
@@ -89,10 +108,44 @@ internal static class Program
             _bandeja.MostrarPasta(Config.PastaSalvar);
             _bandeja.MostrarInicio(Inicio.Ativo());
 
+            // abrir de novo (atalho da area de trabalho) vira pedido de captura
+            new Thread(() =>
+            {
+                var esperas = new WaitHandle[] { _pedido!, _pedidoConfig! };
+                while (true)
+                {
+                    int quem = WaitHandle.WaitAny(esperas);
+                    _app.Dispatcher.BeginInvoke(quem == 0 ? new Action(Capturar) : AbrirConfig);
+                }
+            })
+            { IsBackground = true, Name = "pedidos" }.Start();
+
+            if (capturarAoAbrir)
+                _app.Dispatcher.BeginInvoke(new Action(Capturar));
+            else if (abrirConfig)
+                _app.Dispatcher.BeginInvoke(new Action(AbrirConfig));
+
             if (!_atalho.Registrado)
-                Log("PrtScr ja estava ocupado por outro programa; use a bandeja");
+                Log(_atalho.Especificacao + " ja estava ocupado por outro programa; use a bandeja");
         };
         _app.Run();
+    }
+
+    /// <summary>Configuracoes: uma janela so', reaproveitada se ja' estiver aberta.</summary>
+    private static void AbrirConfig()
+    {
+        if (_config is { IsLoaded: true })
+        {
+            _config.Activate();
+            return;
+        }
+
+        _config = new JanelaConfig(_atalho!);
+        _config.PastaMudou += () => _bandeja?.MostrarPasta(Config.PastaSalvar);
+        _config.AtalhoMudou += () => _bandeja?.MostrarAtalho(_atalho!.Especificacao, _atalho!.Registrado);
+        _config.Closed += (_, _) => _config = null;
+        _config.Show();
+        _config.Activate();
     }
 
     private static void Capturar()

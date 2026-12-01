@@ -12,6 +12,7 @@ internal sealed class Bandeja : IDisposable
     private readonly NotifyIcon _icone;
     private readonly ToolStripMenuItem _pasta;
     private readonly ToolStripMenuItem _inicio;
+    private readonly ToolStripMenuItem _capturar;
 
     public event Action? CapturarPedido;
     public event Action? PastaPedido;
@@ -19,20 +20,25 @@ internal sealed class Bandeja : IDisposable
     public event Action? InicioPedido;
     public event Action? SairPedido;
 
-    public Bandeja(bool atalhoOk)
+    public Bandeja(bool atalhoOk, string atalho)
     {
         _icone = new NotifyIcon
         {
             Icon = CarregarIcone(),
-            Text = atalhoOk ? "TraduzPrint — PrtScr captura" : "TraduzPrint — PrtScr ocupado, use o menu",
+            Text = atalhoOk ? "TraduzPrint — clique ou " + atalho + " captura" : "TraduzPrint — clique para capturar",
             Visible = true,
         };
 
         _pasta = new ToolStripMenuItem("Salvar em…", null, (_, _) => PastaPedido?.Invoke());
         _inicio = new ToolStripMenuItem("Iniciar com o Windows", null, (_, _) => InicioPedido?.Invoke());
 
+        _capturar = new ToolStripMenuItem("Capturar agora", null, (_, _) => CapturarPedido?.Invoke())
+        {
+            ShortcutKeyDisplayString = atalhoOk ? atalho : "",
+        };
+
         var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem("Capturar agora", null, (_, _) => CapturarPedido?.Invoke()));
+        menu.Items.Add(_capturar);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_pasta);
         menu.Items.Add(new ToolStripMenuItem("Abrir a pasta dos prints", null, (_, _) => AbrirPastaPedido?.Invoke()));
@@ -41,7 +47,13 @@ internal sealed class Bandeja : IDisposable
         menu.Items.Add(new ToolStripMenuItem("Sair", null, (_, _) => SairPedido?.Invoke()));
 
         _icone.ContextMenuStrip = menu;
-        _icone.DoubleClick += (_, _) => CapturarPedido?.Invoke();
+
+        // botao esquerdo captura direto; o duplo clique antigo sairia disparando duas vezes
+        _icone.MouseClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+                CapturarPedido?.Invoke();
+        };
     }
 
     /// <summary>Mostra na dica do menu a pasta que esta' valendo.</summary>
@@ -53,6 +65,15 @@ internal sealed class Bandeja : IDisposable
     }
 
     public void MostrarInicio(bool ligado) => _inicio.Checked = ligado;
+
+    /// <summary>Reflete na dica e no menu a combinacao que acabou de ser escolhida.</summary>
+    public void MostrarAtalho(string atalho, bool funcionando)
+    {
+        _capturar.ShortcutKeyDisplayString = funcionando ? atalho : "";
+        _icone.Text = funcionando
+            ? "TraduzPrint — clique ou " + atalho + " captura"
+            : "TraduzPrint — clique para capturar";
+    }
 
     private static Desenho.Icon CarregarIcone()
     {

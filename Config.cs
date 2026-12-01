@@ -24,6 +24,9 @@ internal static class Config
     /// </summary>
     public static string ChaveApi { get; set; } = "";
 
+    /// <summary>Combinacao que abre a captura, no formato "PrtScr", "Ctrl+PrtScr"...</summary>
+    public static string AtalhoCaptura { get; set; } = "PrtScr";
+
     public static void Carregar()
     {
         try
@@ -39,6 +42,14 @@ internal static class Config
                 chave.ValueKind == JsonValueKind.String)
                 ChaveApi = (chave.GetString() ?? "").Trim();
 
+            if (documento.RootElement.TryGetProperty("atalho", out var atalho) &&
+                atalho.ValueKind == JsonValueKind.String)
+            {
+                string texto = (atalho.GetString() ?? "").Trim();
+                if (texto.Length > 0)
+                    AtalhoCaptura = texto;
+            }
+
             // quem preferir nao mexer no arquivo pode por a chave na variavel de ambiente
             if (ChaveApi.Length == 0)
                 ChaveApi = (Environment.GetEnvironmentVariable("TRADUZPRINT_CHAVE") ?? "").Trim();
@@ -52,6 +63,24 @@ internal static class Config
     public static void GravarPastaSalvar(string pasta)
     {
         PastaSalvar = pasta;
+        GravarCampo("pasta_salvar", pasta);
+    }
+
+    public static void GravarChaveApi(string chave)
+    {
+        ChaveApi = (chave ?? "").Trim();
+        GravarCampo("chave_api", ChaveApi);
+    }
+
+    public static void GravarAtalho(string especificacao)
+    {
+        AtalhoCaptura = especificacao;
+        GravarCampo("atalho", especificacao);
+    }
+
+    /// <summary>Grava um campo sem atropelar o resto do arquivo (que a versao Python tambem le').</summary>
+    private static void GravarCampo(string campo, string valor)
+    {
         try
         {
             Directory.CreateDirectory(Pasta);
@@ -61,7 +90,7 @@ internal static class Config
                 try { raiz = JsonNode.Parse(File.ReadAllText(Caminho)); } catch { raiz = null; }
             }
             raiz ??= new JsonObject();
-            raiz["pasta_salvar"] = pasta;
+            raiz[campo] = valor;
             File.WriteAllText(Caminho, raiz.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
         }
         catch

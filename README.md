@@ -12,7 +12,9 @@ em português.
 
 ## Como usar
 
-1. `PrtScr` (ou dois cliques no ícone da bandeja) abre a captura da tela inteira.
+1. `PrtScr` ou um clique no ícone da bandeja abrem a captura da tela inteira. O atalho da
+   área de trabalho abre as **configurações** (pasta dos prints, iniciar com o Windows, tecla de
+   captura, chave da API) — a tecla de captura é escolhida lá e fica salva no `config.json`.
 2. Arraste para marcar a área; solte e a barra de botões aparece.
 3. `Enter` ou **Traduzir** lê, traduz e escreve por cima; o botão vira
    **Original** e alterna entre as duas versões a cada clique.
@@ -140,8 +142,10 @@ ficam na pasta como material de comparação.
 | `Traducao.cs` | chave própria, Google livre e MyMemory, nesta ordem |
 | `CacheTraducao.cs` | traduções já feitas, em disco |
 | `Linha.cs` | uma linha lida: caixa, texto, tradução |
-| `Atalho.cs` | `PrtScr` global por RegisterHotKey |
+| `Atalho.cs` | atalho global de captura (RegisterHotKey), padrão `PrtScr`, trocável na janela de configurações |
 | `Bandeja.cs`, `Inicio.cs`, `Config.cs` | ícone ao lado do relógio, autostart, configuração |
+| `JanelaConfig.cs` | a janela de configurações que o atalho da área de trabalho abre: pasta, início com o Windows, tecla de captura, chave da API |
+| `Tema.cs` | cores, fontes e estilos dessa janela (XAML em texto, sem arquivos `.xaml`) |
 
 ## Licença
 
