@@ -50,7 +50,8 @@ Três camadas, nesta ordem:
    navegador usam. É o padrão e o que dá a tradução boa e rápida.
 3. **MyMemory** — reserva automática quando o Google falha.
 
-Para usar a chave própria, acrescente em `%APPDATA%\TraduzPrint\config.json`:
+Para usar a chave própria, cole no campo **Chave da API** da janela de configurações e clique em
+**Salvar chave** (ou edite `%APPDATA%\TraduzPrint\config.json` na mão):
 
 ```json
 {
