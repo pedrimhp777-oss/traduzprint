@@ -116,37 +116,37 @@ linha de comando, sem simular teclas:
 
 ```powershell
 $exe = ".\bin\Debug\net8.0-windows10.0.19041.0\TraduzPrint.exe"
-& $exe --traduzir-teste=_crop_teste.png                # lê, traduz, pinta, salva -pt.png e mede os tempos
-& $exe --traduzir-teste=_crop_teste.png --ocr-teste    # só o OCR, gravando .ocr.txt
-& $exe --traduzir-teste=_crop_teste.png --sem-rede     # ensaia a falha de tradução
-& $exe --teste-editor=_crop_teste.png                  # abre o editor, traduz e salva -editor.png + .txt
-& $exe --editor-teste=_crop_teste.png                  # abre o editor parado, para olhar
+& $exe --traduzir-teste=testdata/_crop_teste.png                # lê, traduz, pinta, salva -pt.png e mede os tempos
+& $exe --traduzir-teste=testdata/_crop_teste.png --ocr-teste    # só o OCR, gravando .ocr.txt
+& $exe --traduzir-teste=testdata/_crop_teste.png --sem-rede     # ensaia a falha de tradução
+& $exe --teste-editor=testdata/_crop_teste.png                  # abre o editor, traduz e salva -editor.png + .txt
+& $exe --editor-teste=testdata/_crop_teste.png                  # abre o editor parado, para olhar
 & $exe --salvar-teste=_saida.png                       # testa o caminho de salvar
 & $exe --bench                                         # mede quadros por segundo da janela
 ```
 
-`_entrada.png` (tela inteira, 25 linhas) e `_crop_teste.png` (painel, 11 linhas)
+`testdata/_entrada.png` (tela inteira, 25 linhas) e `testdata/_crop_teste.png` (painel, 11 linhas)
 ficam na pasta como material de comparação.
 
 ## Arquivos
 
 | Arquivo | Papel |
 | --- | --- |
-| `Program.cs` | entrada, argumentos de teste, atalho global, bandeja, registro |
-| `JanelaCaptura.cs` | janela única: seleção, barra, tradução, copiar/salvar |
-| `Selecao.cs` | desenha a tela escurecida com o buraco claro e a moldura |
-| `Barra.cs` | barra de botões (modelo visual e estados) |
-| `Tela.cs` | captura da tela (GDI, sem System.Drawing) e escurecimento |
-| `Ocr.cs` | Windows.Media.Ocr, com ampliação 2x antes de ler |
-| `Bancada.cs` | modo de teste e releitura da faixa que o OCR cortou |
-| `Pintura.cs` | apaga o original coluna por coluna e escreve a tradução |
-| `Traducao.cs` | chave própria, Google livre e MyMemory, nesta ordem |
-| `CacheTraducao.cs` | traduções já feitas, em disco |
-| `Linha.cs` | uma linha lida: caixa, texto, tradução |
-| `Atalho.cs` | atalho global de captura (RegisterHotKey), padrão `PrtScr`, trocável na janela de configurações |
-| `Bandeja.cs`, `Inicio.cs`, `Config.cs` | ícone ao lado do relógio, autostart, configuração |
-| `JanelaConfig.cs` | a janela de configurações que o atalho da área de trabalho abre: pasta, início com o Windows, tecla de captura, chave da API |
-| `Tema.cs` | cores, fontes e estilos dessa janela (XAML em texto, sem arquivos `.xaml`) |
+| `src/Program.cs` | entrada, argumentos de teste, atalho global, bandeja, registro |
+| `src/JanelaCaptura.cs` | janela única: seleção, barra, tradução, copiar/salvar |
+| `src/Selecao.cs` | desenha a tela escurecida com o buraco claro e a moldura |
+| `src/Barra.cs` | barra de botões (modelo visual e estados) |
+| `src/Tela.cs` | captura da tela (GDI, sem System.Drawing) e escurecimento |
+| `src/Ocr.cs` | Windows.Media.Ocr, com ampliação 2x antes de ler |
+| `src/Bancada.cs` | modo de teste e releitura da faixa que o OCR cortou |
+| `src/Pintura.cs` | apaga o original coluna por coluna e escreve a tradução |
+| `src/Traducao.cs` | chave própria, Google livre e MyMemory, nesta ordem |
+| `src/CacheTraducao.cs` | traduções já feitas, em disco |
+| `src/Linha.cs` | uma linha lida: caixa, texto, tradução |
+| `src/Atalho.cs` | atalho global de captura (RegisterHotKey), padrão `PrtScr`, trocável na janela de configurações |
+| `src/Bandeja.cs`, `src/Inicio.cs`, `src/Config.cs` | ícone ao lado do relógio, autostart, configuração |
+| `src/JanelaConfig.cs` | a janela de configurações que o atalho da área de trabalho abre: pasta, início com o Windows, tecla de captura, chave da API |
+| `src/Tema.cs` | cores, fontes e estilos dessa janela (XAML em texto, sem arquivos `.xaml`) |
 
 ## Licença
 
